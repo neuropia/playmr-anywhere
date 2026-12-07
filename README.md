@@ -11,7 +11,18 @@
 
 📖 **처음 쓰는 분은 [사용 설명서](docs/USER_GUIDE.md)부터 보세요.** 설치, 방송실 준비, 공연자 접속, 공연 진행, 폰 제어, 문제 해결까지 화면 사진과 함께 정리되어 있습니다.
 
-## 실행
+## 받는 방법
+
+방송실 PC에만 설치합니다. 공연자는 아무것도 설치하지 않고, 방송실 화면의 QR을 찍어 폰 브라우저로 접속합니다.
+
+| 환경 | 방법 |
+|---|---|
+| **Windows 10/11** | [릴리스](https://github.com/neuropia/playmr-anywhere/releases/latest)에서 `PlayMR-Anywhere-0.1.9-portable.exe`(설치 없이 실행) 또는 `PlayMR-Anywhere-Setup-0.1.9.exe`(설치형)를 받습니다. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누르고, 방화벽 창에서는 **개인·공용 네트워크 모두** 허용합니다. |
+| **macOS** (Intel·Apple Silicon) | [릴리스](https://github.com/neuropia/playmr-anywhere/releases/latest)에서 `PlayMR-Anywhere-0.1.9-universal.dmg`를 받아 앱을 응용 프로그램 폴더로 끌어다 놓습니다. Apple 공증을 받은 앱이라 경고 없이 열립니다. **로컬 네트워크**와 **들어오는 네트워크 연결**을 물으면 모두 허용합니다. dmg 대신 `-universal-mac.zip`을 받아 풀어도 됩니다. |
+
+방화벽이나 네트워크 접근을 허용하지 않으면 공연자 폰이 접속하지 못합니다. 자세한 준비 과정은 [사용 설명서](docs/USER_GUIDE.md)에 있습니다.
+
+## 소스에서 실행 (개발)
 
 ```powershell
 npm install
