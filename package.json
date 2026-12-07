@@ -35,10 +35,15 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PlayMR-Anywhere-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PlayMR-Anywhere-${version}-portable.${ext}"
     },
     "mac": {
       "category": "public.app-category.music",
+      "artifactName": "PlayMR-Anywhere-${version}-universal-mac.${ext}",
       "target": [
         {
           "target": "dmg",
@@ -63,7 +68,8 @@
       "notarize": false
     },
     "dmg": {
-      "title": "PlayMR Anywhere ${version}"
+      "title": "PlayMR Anywhere ${version}",
+      "artifactName": "PlayMR-Anywhere-${version}-universal.${ext}"
     },
     "afterPack": "build/adhoc-sign.js"
   }

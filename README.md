@@ -41,8 +41,8 @@ Mac 앱(.dmg / .zip, Intel·Apple Silicon 공용)은 **Mac에서만** 만들 수
   ```bash
   bash build-mac.sh   # Node 확인 → npm install → npm run dist:mac
   ```
-  `dist/`에 `PlayMR Anywhere-x.y.z-universal.dmg`가 생깁니다.
-- **GitHub Actions**: 이 폴더를 GitHub 저장소에 올리고 Actions 탭 → *Build Mac app* → *Run workflow*. 끝나면 Artifacts에서 받습니다. (`.github/workflows/build-mac.yml`)
+  `dist/`에 `PlayMR-Anywhere-x.y.z-universal.dmg`가 생깁니다.
+- **GitHub Actions**: Actions 탭 → *Build* → *Run workflow*. Windows와 Mac을 함께 빌드하고, 끝나면 실행 결과 페이지 아래 Artifacts에서 받습니다. (`.github/workflows/build.yml`)
 
 **Apple 서명·공증**: 저장소에 Apple 인증서 비밀값을 넣으면 빌드할 때 Developer ID 서명과 공증까지 해서, 어느 Mac에서든 경고 없이 열립니다. 설정 방법은 [MAC_SIGNING.md](MAC_SIGNING.md). 비밀값이 없으면 아래처럼 ad-hoc 서명만 합니다.
 
@@ -56,17 +56,16 @@ ad-hoc 서명 앱은 Apple 공증은 받지 않았습니다 (공증은 유료 �
 
 ## 릴리스 만들기
 
-1. 버전을 올립니다. package.json 버전, README의 설치 파일 이름 버전(`scripts/sync-readme-version.js`), 커밋, `v` 태그가 한 번에 만들어집니다.
-   ```powershell
-   npm version patch -m "Release %s"   # 0.1.9 → 0.1.10 (기능 추가는 minor, 큰 변경은 major)
-   git push --follow-tags
-   ```
-2. Windows 파일을 만듭니다: `npm run dist` → `dist/`에 portable exe와 Setup exe가 생깁니다.
-3. Mac 파일을 만듭니다: Actions 탭 → *Build Mac app* → *Run workflow* → 끝나면 Artifacts에서 dmg·zip을 받습니다.
-4. 네 파일의 이름을 README 표와 같게(띄어쓰기 → `-`) 바꿔 릴리스를 만듭니다.
-   ```powershell
-   gh release create v0.1.10 --verify-tag --title "PlayMR Anywhere 0.1.10" --notes "바뀐 점" PlayMR-Anywhere-0.1.10-portable.exe PlayMR-Anywhere-Setup-0.1.10.exe PlayMR-Anywhere-0.1.10-universal.dmg PlayMR-Anywhere-0.1.10-universal-mac.zip
-   ```
+아래 두 줄이면 됩니다.
+
+```powershell
+npm version patch -m "Release %s"   # 0.1.9 → 0.1.10 (기능 추가는 minor, 큰 변경은 major)
+git push --follow-tags              # main과 v0.1.10 태그를 함께 올림 → 릴리스 빌드 시작
+```
+
+- `npm version`은 package.json 버전을 올리고, README의 설치 파일 이름 버전도 새 버전으로 바꾼 뒤(`scripts/sync-readme-version.js`) 커밋과 `v` 태그를 한 번에 만듭니다.
+- 태그가 올라가면 *Build* 워크플로가 Windows·Mac을 빌드하고(Mac은 서명·공증 포함), 끝나면 GitHub Releases에 설치 파일 4개를 올립니다. 릴리스 설명은 지난 릴리스 이후의 커밋으로 자동 작성되니, 필요하면 릴리스 페이지에서 고칩니다.
+- 태그와 package.json 버전이 다르면 빌드하지 않고 멈춥니다. 태그는 `git tag`로 직접 만들지 말고 `npm version`으로 만드세요.
 
 ## 구성
 

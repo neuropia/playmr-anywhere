@@ -26,13 +26,13 @@ PlayMR Anywhere는 공연자가 자기 폰에서 MR 파일을 방송실 PC로 �
 
 **Windows 설치**
 
-1. 받은 파일 중 `PlayMR Anywhere 0.1.9.exe`를 PC에 복사합니다. 설치 없이 더블클릭하면 바로 실행됩니다. 설치해서 쓰고 싶다면 `PlayMR Anywhere Setup 0.1.9.exe`를 실행하세요.
+1. [릴리스](https://github.com/neuropia/playmr-anywhere/releases/latest)에서 `PlayMR-Anywhere-0.1.9-portable.exe`를 받습니다. 설치 없이 더블클릭하면 바로 실행됩니다. 설치해서 쓰고 싶다면 `PlayMR-Anywhere-Setup-0.1.9.exe`를 받아 실행하세요.
 2. "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누릅니다.
 3. 처음 실행할 때 Windows 방화벽 창이 뜨면 **개인 네트워크와 공용 네트워크 모두** 체크하고 허용합니다. 행사장 Wi-Fi나 핫스팟은 공용으로 잡히는 경우가 많아서, 공용을 빼면 폰이 접속하지 못합니다.
 
 **Mac 설치**
 
-1. `PlayMR Anywhere-0.1.9-universal.dmg`를 엽니다.
+1. [릴리스](https://github.com/neuropia/playmr-anywhere/releases/latest)에서 `PlayMR-Anywhere-0.1.9-universal.dmg`를 받아 엽니다.
 2. 나온 창에서 앱 아이콘을 **응용 프로그램** 폴더로 끌어다 놓습니다.
 3. 응용 프로그램 폴더에서 PlayMR Anywhere를 실행합니다. Apple 공증을 받은 앱이라 경고 없이 열립니다.
 4. "로컬 네트워크의 기기를 찾고 연결하도록 허용"과 "들어오는 네트워크 연결 허용"을 물으면 **둘 다 허용**합니다. 거부하면 폰이 접속하지 못합니다.

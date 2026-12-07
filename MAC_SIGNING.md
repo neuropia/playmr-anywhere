@@ -1,6 +1,6 @@
 # Mac 앱 Apple 서명·공증 설정
 
-GitHub 저장소에 아래 **비밀값(Secrets) 5개**를 넣으면, 이후 *Build Mac app*을 실행할 때마다 Developer ID로 서명하고 Apple 공증까지 받습니다. 그러면 어느 Mac에서 받아도 경고 없이 바로 열립니다.
+GitHub 저장소에 아래 **비밀값(Secrets) 5개**를 넣으면, 이후 *Build* 워크플로가 돌 때마다(태그를 올리거나 직접 실행) Developer ID로 서명하고 Apple 공증까지 받습니다. 그러면 어느 Mac에서 받아도 경고 없이 바로 열립니다.
 
 > 이 값들은 비밀번호·인증서라서 **직접** 넣어야 합니다. GitHub에 넣은 값은 다시 볼 수 없고, 빌드할 때만 사용됩니다.
 
@@ -43,7 +43,7 @@ https://github.com/neuropia/playmr-anywhere/settings/secrets/actions → **New r
 (터미널에 `gh`가 있다면 `gh secret set CSC_LINK -R neuropia/playmr-anywhere` 처럼 입력해도 됩니다. 값은 화면에 입력하라고 물어봅니다.)
 
 ## 6. 빌드
-Actions → **Build Mac app** → **Run workflow**. 공증 때문에 평소보다 몇 분 더 걸립니다.
+Actions → **Build** → **Run workflow** (또는 `v` 태그 푸시). 공증 때문에 평소보다 몇 분 더 걸립니다.
 실행 기록의 *Check signature* 단계에 `accepted` / `source=Notarized Developer ID`가 보이면 성공입니다.
 
 ## 다 쓴 뒤
