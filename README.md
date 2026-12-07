@@ -29,7 +29,9 @@ Mac 앱(.dmg / .zip, Intel·Apple Silicon 공용)은 **Mac에서만** 만들 수
   `dist/`에 `PlayMR Anywhere-x.y.z-universal.dmg`가 생깁니다.
 - **GitHub Actions**: 이 폴더를 GitHub 저장소에 올리고 Actions 탭 → *Build Mac app* → *Run workflow*. 끝나면 Artifacts에서 받습니다. (`.github/workflows/build-mac.yml`)
 
-앱은 ad-hoc 서명만 되어 있고 Apple 공증은 받지 않았습니다 (공증은 유료 개발자 계정 필요). 그래서 인터넷·AirDrop으로 받은 앱을 처음 열면 **"Apple은 … 악성 코드가 없음을 확인할 수 없습니다"** 창이 뜹니다. *완료*를 누른 뒤 둘 중 하나로 한 번만 허용하면 됩니다.
+**Apple 서명·공증**: 저장소에 Apple 인증서 비밀값을 넣으면 빌드할 때 Developer ID 서명과 공증까지 해서, 어느 Mac에서든 경고 없이 열립니다. 설정 방법은 [MAC_SIGNING.md](MAC_SIGNING.md). 비밀값이 없으면 아래처럼 ad-hoc 서명만 합니다.
+
+ad-hoc 서명 앱은 Apple 공증은 받지 않았습니다 (공증은 유료 개발자 계정 필요). 그래서 인터넷·AirDrop으로 받은 앱을 처음 열면 **"Apple은 … 악성 코드가 없음을 확인할 수 없습니다"** 창이 뜹니다. *완료*를 누른 뒤 둘 중 하나로 한 번만 허용하면 됩니다.
 - **시스템 설정 → 개인정보 보호 및 보안** → 아래쪽 "PlayMR Anywhere이(가) 차단되었습니다" 옆 **그래도 열기** → Mac 암호 입력
 - 또는 앱을 응용 프로그램 폴더로 옮긴 뒤 터미널에서
   ```bash
