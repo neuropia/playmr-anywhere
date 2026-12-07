@@ -4,6 +4,8 @@
   "version": "0.1.9",
   "description": "공연용 MR 재생 시스템 - 방송실 PC 앱 + 공연자 웹 전송",
   "main": "src/main.js",
+  "author": "neuropia",
+  "homepage": "https://github.com/neuropia/playmr-anywhere",
   "scripts": {
     "start": "electron .",
     "server": "node src/standalone.js",
@@ -66,6 +68,16 @@
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "notarize": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Audio",
+      "maintainer": "neuropia <18710143+neuropia@users.noreply.github.com>",
+      "synopsis": "공연용 MR 재생 - 방송실 앱",
+      "artifactName": "PlayMR-Anywhere-${version}-linux-${arch}.${ext}"
     },
     "dmg": {
       "title": "PlayMR Anywhere ${version}",

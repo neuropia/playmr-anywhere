@@ -8,7 +8,7 @@ PlayMR Anywhere는 공연자가 자기 폰에서 MR 파일을 방송실 PC로 �
 
 | 누가 | 무엇을 쓰나 | 하는 일 |
 | --- | --- | --- |
-| 방송실 담당 | PC(Windows 또는 Mac)의 PlayMR Anywhere 앱 | 앱 실행, 접속 QR 보여주기, 곡 재생·정지 |
+| 방송실 담당 | PC(Windows, Mac 또는 Linux)의 PlayMR Anywhere 앱 | 앱 실행, 접속 QR 보여주기, 곡 재생·정지 |
 | 공연자 | 자기 폰이나 노트북의 인터넷 브라우저(Safari, Chrome 등) | QR 찍기, 팀 만들기, MR 파일 보내기, 곡 순서·메모 정리 |
 
 공연자는 앱을 설치하지 않습니다. QR을 찍으면 열리는 웹 화면에서 모든 것을 합니다.
@@ -19,7 +19,7 @@ PlayMR Anywhere는 공연자가 자기 폰에서 MR 파일을 방송실 PC로 �
 
 **준비물**
 
-- 방송실 PC: Windows 10/11 또는 Mac(인텔·애플실리콘 모두 가능)
+- 방송실 PC: Windows 10/11, Mac(인텔·애플실리콘 모두 가능) 또는 Linux(x64)
 - 믹서로 소리를 보낼 오디오 연결(오디오 인터페이스나 PC 이어폰 단자 → 믹서 케이블)
 - 미리듣기용 헤드폰(선택): 공연 중에 다음 곡을 몰래 들어볼 때 씁니다
 - Wi-Fi: 행사장 공유기 또는 휴대용 공유기. 인터넷 회선은 없어도 됩니다. 네트워크가 없으면 USB로 받아도 됩니다(아래 "네트워크 고르기")
@@ -36,6 +36,13 @@ PlayMR Anywhere는 공연자가 자기 폰에서 MR 파일을 방송실 PC로 �
 2. 나온 창에서 앱 아이콘을 **응용 프로그램** 폴더로 끌어다 놓습니다.
 3. 응용 프로그램 폴더에서 PlayMR Anywhere를 실행합니다. Apple 공증을 받은 앱이라 경고 없이 열립니다.
 4. "로컬 네트워크의 기기를 찾고 연결하도록 허용"과 "들어오는 네트워크 연결 허용"을 물으면 **둘 다 허용**합니다. 거부하면 폰이 접속하지 못합니다.
+
+**Linux 설치** (x64)
+
+1. [릴리스](https://github.com/neuropia/playmr-anywhere/releases/latest)에서 둘 중 하나를 받습니다.
+   - `PlayMR-Anywhere-0.1.9-linux-x86_64.AppImage`: 설치 없이 실행합니다. 파일 속성에서 **실행 허용**을 켜거나 터미널에서 `chmod +x` 한 뒤 더블클릭합니다.
+   - `PlayMR-Anywhere-0.1.9-linux-amd64.deb`: Debian·Ubuntu용 설치 파일입니다. `sudo apt install ./파일이름.deb`로 설치하면 앱 목록에 PlayMR Anywhere가 생깁니다.
+2. 방화벽(ufw 등)을 켜 두었다면 8080 포트를 엽니다: `sudo ufw allow 8080/tcp`. 막혀 있으면 폰이 접속하지 못합니다.
 
 **네트워크 고르기**
 

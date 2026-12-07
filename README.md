@@ -1,6 +1,6 @@
 # PlayMR Anywhere
 
-**⬇ [설치 파일 받기 (Windows · macOS)](https://github.com/neuropia/playmr-anywhere/releases/latest)** · 📖 [사용 설명서](docs/USER_GUIDE.md)
+**⬇ [설치 파일 받기 (Windows · macOS · Linux)](https://github.com/neuropia/playmr-anywhere/releases/latest)** · 📖 [사용 설명서](docs/USER_GUIDE.md)
 
 공연용 MR 재생 시스템. 방송실 PC 한 대에서 앱을 실행하면, 공연자는 같은 Wi-Fi/LAN에 연결된 폰이나 PC 브라우저로 MR 파일을 보냅니다. 인터넷은 필요 없습니다.
 
@@ -19,6 +19,7 @@
 |---|---|
 | **Windows 10/11** | [릴리스](https://github.com/neuropia/playmr-anywhere/releases/latest)에서 `PlayMR-Anywhere-0.1.9-portable.exe`(설치 없이 실행) 또는 `PlayMR-Anywhere-Setup-0.1.9.exe`(설치형)를 받습니다. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누르고, 방화벽 창에서는 **개인·공용 네트워크 모두** 허용합니다. |
 | **macOS** (Intel·Apple Silicon) | [릴리스](https://github.com/neuropia/playmr-anywhere/releases/latest)에서 `PlayMR-Anywhere-0.1.9-universal.dmg`를 받아 앱을 응용 프로그램 폴더로 끌어다 놓습니다. Apple 공증을 받은 앱이라 경고 없이 열립니다. **로컬 네트워크**와 **들어오는 네트워크 연결**을 물으면 모두 허용합니다. dmg 대신 `-universal-mac.zip`을 받아 풀어도 됩니다. |
+| **Linux** (x64) | [릴리스](https://github.com/neuropia/playmr-anywhere/releases/latest)에서 `PlayMR-Anywhere-0.1.9-linux-x86_64.AppImage`(실행 권한을 주고 바로 실행: `chmod +x` 후 더블클릭) 또는 `PlayMR-Anywhere-0.1.9-linux-amd64.deb`(Debian·Ubuntu 설치형: `sudo apt install ./파일이름.deb`)를 받습니다. 방화벽(ufw 등)을 쓰고 있다면 8080 포트를 열어야 합니다: `sudo ufw allow 8080/tcp` |
 
 방화벽이나 네트워크 접근을 허용하지 않으면 공연자 폰이 접속하지 못합니다. 자세한 준비 과정은 [사용 설명서](docs/USER_GUIDE.md)에 있습니다.
 
@@ -42,7 +43,7 @@ Mac 앱(.dmg / .zip, Intel·Apple Silicon 공용)은 **Mac에서만** 만들 수
   bash build-mac.sh   # Node 확인 → npm install → npm run dist:mac
   ```
   `dist/`에 `PlayMR-Anywhere-x.y.z-universal.dmg`가 생깁니다.
-- **GitHub Actions**: Actions 탭 → *Build* → *Run workflow*. Windows와 Mac을 함께 빌드하고, 끝나면 실행 결과 페이지 아래 Artifacts에서 받습니다. (`.github/workflows/build.yml`)
+- **GitHub Actions**: Actions 탭 → *Build* → *Run workflow*. Windows·Mac·Linux를 함께 빌드하고, 끝나면 실행 결과 페이지 아래 Artifacts에서 받습니다. (`.github/workflows/build.yml`)
 
 **Apple 서명·공증**: 저장소에 Apple 인증서 비밀값을 넣으면 빌드할 때 Developer ID 서명과 공증까지 해서, 어느 Mac에서든 경고 없이 열립니다. 설정 방법은 [MAC_SIGNING.md](MAC_SIGNING.md). 비밀값이 없으면 아래처럼 ad-hoc 서명만 합니다.
 
@@ -64,7 +65,7 @@ git push --follow-tags              # main과 v0.1.10 태그를 함께 올림 �
 ```
 
 - `npm version`은 package.json 버전을 올리고, README의 설치 파일 이름 버전도 새 버전으로 바꾼 뒤(`scripts/sync-readme-version.js`) 커밋과 `v` 태그를 한 번에 만듭니다.
-- 태그가 올라가면 *Build* 워크플로가 Windows·Mac을 빌드하고(Mac은 서명·공증 포함), 끝나면 GitHub Releases에 설치 파일 4개를 올립니다. 릴리스 설명은 지난 릴리스 이후의 커밋으로 자동 작성되니, 필요하면 릴리스 페이지에서 고칩니다.
+- 태그가 올라가면 *Build* 워크플로가 Windows·Mac·Linux를 빌드하고(Mac은 서명·공증 포함), 끝나면 GitHub Releases에 설치 파일 6개를 올립니다. 릴리스 설명은 지난 릴리스 이후의 커밋으로 자동 작성되니, 필요하면 릴리스 페이지에서 고칩니다.
 - 태그와 package.json 버전이 다르면 빌드하지 않고 멈춥니다. 태그는 `git tag`로 직접 만들지 말고 `npm version`으로 만드세요.
 
 ## 구성
