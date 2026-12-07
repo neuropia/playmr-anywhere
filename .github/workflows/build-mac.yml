@@ -1,0 +1,21 @@
+# Mac용 방송실 앱 빌드 (GitHub의 Mac 서버에서 실행)
+# GitHub 저장소의 Actions 탭 → "Build Mac app" → Run workflow
+# 끝나면 실행 결과 페이지 아래 Artifacts에서 dmg/zip을 받습니다.
+name: Build Mac app
+on: workflow_dispatch
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlayMR-Anywhere-mac
+          path: |
+            dist/*.dmg
+            dist/*.zip

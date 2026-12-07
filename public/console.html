@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>PlayMR Anywhere - 방송실</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/common.css">
+<link rel="stylesheet" href="/static/console.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">PlayMR <span>Anywhere</span></div>
+    <button id="btnConnect" class="pill-btn" title="공연자 접속 주소와 QR코드">📱 공연자 접속 <b id="connUrl">…</b></button>
+    <label class="switch" title="공연자가 파일을 보낼 수 있는지">
+      <input type="checkbox" id="chkAccept"> <span>파일 받기</span>
+    </label>
+    <div class="grow"></div>
+    <label class="small muted">출력</label>
+    <select id="selOut" title="MR이 나갈 오디오 장치 (믹서 연결)"></select>
+    <label class="small muted">미리듣기</label>
+    <select id="selCue" title="헤드폰 등 미리듣기 장치"></select>
+    <button id="btnLock" title="공연 중 실수 방지: 삭제/순서변경/탐색 잠금">🔓 편집 가능</button>
+    <button id="btnMenu" class="icon" title="메뉴">⋯</button>
+    <div id="menu" class="menu hidden">
+      <button id="btnAddTeam">＋ 팀 직접 추가</button>
+      <button id="btnHelp">현장 연결 도움말</button>
+      <button id="btnReset" class="danger">행사 초기화 (모든 파일 삭제)</button>
+    </div>
+  </header>
+
+  <section class="deck">
+    <div class="deck-now">
+      <div class="deck-label"><span id="nowBadge" class="badge">대기</span> <span id="nowTeam" class="muted"></span></div>
+      <div id="nowTitle" class="deck-title">재생할 곡을 선택하세요</div>
+      <div class="progress-wrap">
+        <span id="tElapsed" class="t">0:00</span>
+        <div id="progress" class="progress"><div id="progressFill"></div><div id="progressHover"></div></div>
+        <span id="tTotal" class="t">0:00</span>
+      </div>
+    </div>
+    <div class="deck-remain">
+      <div class="small muted">남은 시간</div>
+      <div id="tRemain" class="remain">-0:00</div>
+    </div>
+    <div class="deck-ctrl">
+      <button id="btnGo" class="go" title="다음 곡 재생 (Space)">▶ 재생<small>Space</small></button>
+      <div class="ctrl2">
+        <button id="btnPause" title="일시정지/재개 (P)">❚❚ 일시정지<small>P</small></button>
+        <button id="btnFade" title="3초 페이드아웃 (F)">↘ 페이드<small>F</small></button>
+        <button id="btnStop" class="stop" title="즉시 정지 (Esc)">■ 정지<small>Esc</small></button>
+      </div>
+      <div class="vol row"><span class="small muted">볼륨</span><input id="vol" type="range" min="0" max="100" value="100"><span id="volVal" class="small muted">100</span></div>
+    </div>
+    <div class="deck-next">
+      <span class="badge next">다음</span>
+      <span id="nextTitle" class="ellipsis grow">-</span>
+      <span class="small muted">↑↓로 선택</span>
+      <span id="chainInfo" class="chain-info"></span>
+    </div>
+  </section>
+
+  <main id="list" class="list"></main>
+
+  <div id="empty" class="empty hidden">
+    <h2>공연자가 접속하면 여기에 곡이 나타납니다</h2>
+    <p class="muted">공연자 폰으로 아래 QR을 찍거나 주소를 입력해 MR 파일을 보내도록 안내하세요.<br>방송실 PC에 있는 파일은 이 화면으로 끌어다 놓아도 됩니다.</p>
+    <div id="emptyQr" class="qr-box"></div>
+  </div>
+</div>
+
+<div id="modalConnect" class="modal hidden">
+  <div class="modal-card">
+    <div class="row"><h2 class="grow">공연자 접속</h2><button class="icon" data-close>✕</button></div>
+    <p class="muted small">공연자의 폰/PC가 <b>이 PC와 같은 Wi-Fi(또는 LAN)</b>에 연결되어 있어야 합니다. 인터넷은 없어도 됩니다.</p>
+    <div id="connList" class="conn-list"></div>
+  </div>
+</div>
+
+<div id="modalHelp" class="modal hidden">
+  <div class="modal-card">
+    <div class="row"><h2 class="grow">현장 연결 도움말</h2><button class="icon" data-close>✕</button></div>
+    <ol class="help">
+      <li><b>같은 네트워크</b> — 공연자 기기와 방송실 PC가 같은 공유기/Wi-Fi에 있어야 합니다. 인터넷 회선이 없어도 동작합니다.
+        공유기가 없다면 Windows <i>설정 → 네트워크 → 모바일 핫스팟</i>을 켜고 공연자가 그 Wi-Fi에 연결하면 됩니다.</li>
+      <li><b>Windows 방화벽</b> — 처음 실행 시 뜨는 방화벽 창에서 <i>개인 네트워크</i>와 <i>공용 네트워크</i> 모두 허용하세요.
+        (핫스팟·행사장 Wi-Fi는 공용으로 분류되는 경우가 많습니다)</li>
+      <li><b>Mac</b> — 처음 실행 시 "들어오는 네트워크 연결 허용"과 "로컬 네트워크" 접근을 <i>허용</i>하세요. 공유기가 없다면 <i>시스템 설정 → 일반 → 공유 → 인터넷 공유</i>로 Wi-Fi를 만들 수 있습니다.</li>
+      <li><b>접속이 안 될 때 (공연자 폰)</b> — "인터넷 연결 없음" 경고가 뜨면 <i>이 네트워크 계속 사용</i>을 선택하고,
+        모바일 데이터를 잠시 끄면 확실합니다.</li>
+      <li><b>기기끼리 통신 차단</b> — 일부 공용 Wi-Fi(호텔·카페 등)는 기기 간 통신을 막습니다. 이때는 PC 핫스팟이나 전용 공유기를 쓰세요.</li>
+      <li><b>이어서 자동 재생</b> — 곡 오른쪽의 <i>↪ 이어서</i> 버튼을 켠 곡은 앞 곡이 끝나면 자동으로 시작됩니다. 꺼진 곡은 앞 곡이 끝나면 대기하고 Space를 기다립니다. (A 키: "다음" 곡의 설정을 바꿈)</li>
+      <li><b>공연 전</b> — 상단 <i>🔒 잠금</i>을 켜면 실수로 곡을 지우거나 순서를 바꾸는 일을 막을 수 있습니다.</li>
+    </ol>
+  </div>
+</div>
+
+<input id="fileInput" type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.wma,.aif,.aiff" class="hidden">
+<div id="dropOverlay" class="drop-overlay hidden">여기에 놓아 MR 추가</div>
+<div class="toast-wrap" id="toasts"></div>
+
+<audio id="main" preload="auto"></audio>
+<audio id="cue" preload="auto"></audio>
+<script src="/static/console.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "name": "playmr-anywhere",
+  "productName": "PlayMR Anywhere",
+  "version": "0.1.5",
+  "description": "공연용 MR 재생 시스템 - 방송실 PC 앱 + 공연자 웹 전송",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node src/standalone.js",
+    "dist": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.playmr.anywhere",
+    "productName": "PlayMR Anywhere",
+    "files": [
+      "src/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "category": "public.app-category.music",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "공연자 기기가 같은 네트워크에서 MR 파일을 보낼 수 있도록 로컬 네트워크를 사용합니다."
+      }
+    },
+    "dmg": {
+      "title": "PlayMR Anywhere ${version}"
+    }
+  }
+}
