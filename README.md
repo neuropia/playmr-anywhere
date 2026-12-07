@@ -1,5 +1,7 @@
 # PlayMR Anywhere
 
+**⬇ [설치 파일 받기 (Windows · macOS)](https://github.com/neuropia/playmr-anywhere/releases/latest)** · 📖 [사용 설명서](docs/USER_GUIDE.md)
+
 공연용 MR 재생 시스템. 방송실 PC 한 대에서 앱을 실행하면, 공연자는 같은 Wi-Fi/LAN에 연결된 폰이나 PC 브라우저로 MR 파일을 보냅니다. 인터넷은 필요 없습니다.
 
 ```
