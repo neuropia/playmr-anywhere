@@ -143,14 +143,54 @@ function rmTick() {
     pos = (np.pos || 0) + (np.status === 'playing' ? (Date.now() - pulseAt) / 1000 : 0);
     if (dur) pos = Math.min(pos, dur);
   }
+  const canSeek = mine && active && dur > 0;
+  $('#rmSeek').classList.toggle('on', canSeek);
+  if (seekDrag !== null && canSeek) pos = seekDrag; // 끄는 중에는 손가락 위치를 보여줌
+  const pct = dur ? (pos / dur * 100) + '%' : '0';
   $('#rmEl').textContent = fmt(pos);
   $('#rmRem').textContent = '-' + fmt(Math.max(0, Math.ceil(dur - pos)));
-  $('#rmFill').style.width = dur ? (pos / dur * 100) + '%' : '0';
+  $('#rmFill').style.width = pct;
+  $('#rmKnob').style.left = pct;
 }
 setInterval(rmTick, 250);
-async function remote(action, trackId) {
+
+// 진행 막대를 끌어서 재생 위치 이동 (손을 떼면 방송실에 반영)
+let seekDrag = null;
+const seekEl = $('#rmSeek');
+function seekPos(e) {
+  const { np } = rmInfo();
+  const r = seekEl.getBoundingClientRect();
+  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (np.dur || 0);
+}
+seekEl.addEventListener('pointerdown', e => {
+  if (!seekEl.classList.contains('on') || rmBusy) return;
+  seekEl.setPointerCapture(e.pointerId);
+  seekDrag = seekPos(e);
+  seekEl.classList.add('drag');
+  rmTick();
+});
+seekEl.addEventListener('pointermove', e => {
+  if (seekDrag === null) return;
+  seekDrag = seekPos(e);
+  rmTick();
+});
+function endSeek(send) {
+  if (seekDrag === null) return;
+  const pos = seekDrag;
+  seekDrag = null;
+  seekEl.classList.remove('drag');
+  if (send) {
+    // 방송실 응답이 오기 전까지 옮긴 위치에서 계속 진행하는 것처럼 표시
+    if (pulse.nowPlaying) { pulse.nowPlaying.pos = pos; pulseAt = Date.now(); }
+    remote('seek', null, pos);
+  }
+  rmTick();
+}
+seekEl.addEventListener('pointerup', () => endSeek(true));
+seekEl.addEventListener('pointercancel', () => endSeek(false));
+async function remote(action, trackId, pos) {
   rmBusy = true; renderRemote();
-  try { await api('POST', `/api/teams/${team.id}/remote`, { action, trackId }); }
+  try { await api('POST', `/api/teams/${team.id}/remote`, { action, trackId, pos }); }
   catch (e) { toast(e.message, true); }
   finally { rmBusy = false; renderRemote(); }
 }

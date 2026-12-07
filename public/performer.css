@@ -57,3 +57,10 @@ input { width: 100%; font-size: 16px !important; }
 .rm-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .rm-btns button { padding: 13px 6px; }
 .tr .b button.play { color: #86efac; }
+/* 재생 위치 끌기 */
+.rm-seek { position: relative; padding: 12px 0; margin: -8px 0; touch-action: none; cursor: default; }
+.rm-seek.on { cursor: pointer; }
+.rm-knob { position: absolute; top: 50%; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0008; display: none; }
+.rm-seek.on .rm-knob { display: block; }
+.rm-seek.drag .rm-prog div { background: var(--accent); }
+.rm-seek.drag .rm-knob { transform: scale(1.25); }

@@ -369,7 +369,9 @@ function createServer({ dataDir, log = console.log }) {
       if (!team.remote) return send(res, 403, { error: '방송실에서 이 팀의 폰 제어를 허용하지 않았습니다' });
       const body = await readJson(req);
       const action = String(body.action || '');
-      if (!['play', 'pause', 'resume', 'stop', 'fade'].includes(action)) return send(res, 400, { error: '알 수 없는 명령입니다' });
+      if (!['play', 'pause', 'resume', 'stop', 'fade', 'seek'].includes(action)) return send(res, 400, { error: '알 수 없는 명령입니다' });
+      const pos = Number(body.pos);
+      if (action === 'seek' && !(Number.isFinite(pos) && pos >= 0)) return send(res, 400, { error: '잘못된 위치입니다' });
       if (!consoles.size) return send(res, 503, { error: '방송실 콘솔이 열려 있지 않습니다' });
       const np = store.state.nowPlaying;
       const active = np && (np.status === 'playing' || np.status === 'paused');
@@ -382,7 +384,7 @@ function createServer({ dataDir, log = console.log }) {
       } else if (!active || np.teamId !== team.id) {
         return send(res, 409, { error: '지금 재생 중인 우리 팀 곡이 없습니다' });
       }
-      const msg = `event: remote\ndata: ${JSON.stringify({ action, teamId: team.id, trackId: track ? track.id : null })}\n\n`;
+      const msg = `event: remote\ndata: ${JSON.stringify({ action, teamId: team.id, trackId: track ? track.id : null, pos: action === 'seek' ? pos : undefined })}\n\n`;
       for (const c of consoles) c.write(msg);
       log(`[remote] ${team.name}: ${action}${track ? ' ' + track.title : ''}`);
       return send(res, 200, { ok: true });

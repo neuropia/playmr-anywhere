@@ -221,7 +221,7 @@ async function onRemote(r) {
   if (!team || !team.remote) return;
   const cur = S.nowId && find(S.nowId);
   const busy = cur && (!main.paused || main.currentTime > 0);
-  const label = { play: '재생', pause: '일시정지', resume: '재개', stop: '정지', fade: '페이드아웃' }[r.action];
+  const label = { play: '재생', pause: '일시정지', resume: '재개', stop: '정지', fade: '페이드아웃', seek: '위치 이동' }[r.action];
   if (r.action === 'play') {
     const f = find(r.trackId);
     if (!f || f.team.id !== team.id || f.track.bad) return;
@@ -239,8 +239,12 @@ async function onRemote(r) {
   else if (r.action === 'resume' && main.paused && main.currentTime > 0) resume();
   else if (r.action === 'stop') stop();
   else if (r.action === 'fade') fadeOut();
+  else if (r.action === 'seek' && isFinite(main.duration)) {
+    main.currentTime = Math.min(Math.max(0, r.pos), Math.max(0, main.duration - 0.5));
+    tick();
+  }
   else return;
-  toast(`📱 ${team.name}: ${label}`);
+  toast(`📱 ${team.name}: ${label}${r.action === 'seek' ? ' ' + fmt(r.pos) : ''}`);
 }
 
 let fadeTimer = null;
