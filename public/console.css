@@ -104,3 +104,14 @@ body.locked .edit-only { display: none !important; }
 .chain-info.on { padding: 3px 10px; border: 1px solid var(--go); border-radius: 999px; background: #10301d; color: #86efac; }
 .team-head .remote-btn { color: var(--muted); }
 .team-head .remote-btn.on { background: #102540; border-color: var(--accent); color: #93c5fd; font-weight: 700; }
+/* 새 팀 접속 카드 + 크게 보기 */
+.join-card { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--accent); border-radius: 12px; background: var(--panel); }
+.join-card img { width: 120px; height: 120px; border-radius: 6px; background: #fff; flex: none; image-rendering: pixelated; }
+.join-card .join-url { font-size: 18px; font-weight: 700; margin-top: 6px; user-select: text; }
+.join-acts { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.big-qr { background: rgba(0,0,0,.92); }
+.big-qr-card { display: flex; flex-direction: column; align-items: center; gap: 14px; cursor: pointer; text-align: center; }
+.big-qr-h { font-size: 30px; font-weight: 800; }
+.big-qr-card img { width: min(62vh, 80vw); height: min(62vh, 80vw); background: #fff; border-radius: 12px; padding: 12px; image-rendering: pixelated; }
+.big-qr-url { font-size: 34px; font-weight: 800; color: #93c5fd; }
+.big-qr-sub { font-size: 18px; color: var(--muted); }

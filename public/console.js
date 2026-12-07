@@ -150,7 +150,7 @@ function render() {
           </div>
         </div>`;
       }).join('') : `<div class="team-empty">아직 받은 파일이 없습니다. 공연자가 팀 코드 <b>${esc(t.code)}</b>로 접속해 보내거나, 파일을 이 칸에 끌어다 놓으세요.</div>`}
-    </section>`).join('');
+    </section>`).join('') + (teams.length ? `<section id="joinCard" class="join-card">${joinCardHtml()}</section>` : '');
 
   const nx = S.nextId && find(S.nextId);
   $('#nextTitle').textContent = nx ? `${nx.track.title}  —  ${nx.team.name}` : '-';
@@ -404,6 +404,8 @@ $('#list').addEventListener('click', async e => {
   }
   const act = btn.dataset.act;
   const trackId = row && row.dataset.track;
+  if (act === 'bigqr') return showBigQr();
+  if (act === 'allqr') return $('#modalConnect').classList.remove('hidden');
   try {
     if (act === 'cue') return toggleCue(trackId);
     if (act === 'chain') return toggleChain(trackId);
@@ -523,6 +525,30 @@ document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e =
   if (e.target === m || e.target.closest('[data-close]')) m.classList.add('hidden');
 }));
 
+// 팀 목록 맨 아래: 새 팀이 접속할 QR (항상 보임)
+function joinCardHtml() {
+  const u = S.info && S.info.urls[0];
+  if (!u) return `<div class="grow"><b>＋ 새 팀 접속</b><div class="muted small">${S.info ? '네트워크 연결이 없습니다. Wi-Fi/LAN에 연결하거나 핫스팟을 켜세요.' : '접속 주소 확인 중…'}</div></div>`;
+  return `
+    <img src="${u.qr}" alt="접속 QR">
+    <div class="grow">
+      <b>＋ 새 팀 접속</b>
+      <div class="muted small">다른 팀(공연자)은 같은 Wi-Fi에 연결한 뒤 이 QR을 찍거나 주소를 입력하세요.</div>
+      <div class="join-url">${esc(u.url)}</div>
+    </div>
+    <div class="join-acts">
+      <button data-act="bigqr" class="primary">⛶ QR 크게 보기</button>
+      ${S.info.urls.length > 1 ? '<button data-act="allqr">다른 주소</button>' : ''}
+    </div>`;
+}
+function showBigQr() {
+  const u = S.info && S.info.urls[0];
+  if (!u) return toast('네트워크 연결이 없습니다', true);
+  $('#bigQrImg').src = u.qr;
+  $('#bigQrUrl').textContent = u.url;
+  $('#modalBigQr').classList.remove('hidden');
+}
+
 async function loadInfo() {
   try {
     const info = S.info = await api('GET', '/api/console/info');
@@ -533,6 +559,7 @@ async function loadInfo() {
     $('#emptyQr').innerHTML = info.urls.slice(0, 1).map(u => `
       <div class="qr-item"><img src="${u.qr}" alt="QR"><div class="u">${esc(u.url)}</div></div>`).join('') || none;
     $('#connUrl').textContent = info.urls[0] ? info.urls[0].url.replace('http://', '').replace(/\/$/, '') : '네트워크 없음';
+    const jc = $('#joinCard'); if (jc) jc.innerHTML = joinCardHtml();
   } catch (e) { $('#connUrl').textContent = '확인 실패'; }
 }
 setInterval(loadInfo, 15000); // 네트워크 변경 반영
@@ -540,7 +567,7 @@ setInterval(loadInfo, 15000); // 네트워크 변경 반영
 // ---------- 키보드 ----------
 document.addEventListener('keydown', e => {
   if (e.target.matches('input[type=text], textarea, select') || e.ctrlKey || e.altKey || e.metaKey) return;
-  if (!$('#modalConnect').classList.contains('hidden') || !$('#modalHelp').classList.contains('hidden')) {
+  if ([...document.querySelectorAll('.modal')].some(m => !m.classList.contains('hidden'))) {
     if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
     return;
   }
