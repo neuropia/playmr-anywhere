@@ -8,7 +8,8 @@
     "start": "electron .",
     "server": "node src/standalone.js",
     "dist": "electron-builder --win --publish never",
-    "dist:mac": "bash build-mac.sh"
+    "dist:mac": "bash build-mac.sh",
+    "version": "node scripts/sync-readme-version.js && git add README.md"
   },
   "dependencies": {
     "qrcode": "^1.5.4"

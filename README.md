@@ -54,6 +54,20 @@ ad-hoc 서명 앱은 Apple 공증은 받지 않았습니다 (공증은 유료 �
   ```
 처음 실행할 때 **들어오는 네트워크 연결**과 **로컬 네트워크** 접근을 허용해야 공연자 폰이 접속할 수 있습니다. 데이터는 `~/Library/Application Support/PlayMR Anywhere/data`에 저장됩니다.
 
+## 릴리스 만들기
+
+1. 버전을 올립니다. package.json 버전, README의 설치 파일 이름 버전(`scripts/sync-readme-version.js`), 커밋, `v` 태그가 한 번에 만들어집니다.
+   ```powershell
+   npm version patch -m "Release %s"   # 0.1.9 → 0.1.10 (기능 추가는 minor, 큰 변경은 major)
+   git push --follow-tags
+   ```
+2. Windows 파일을 만듭니다: `npm run dist` → `dist/`에 portable exe와 Setup exe가 생깁니다.
+3. Mac 파일을 만듭니다: Actions 탭 → *Build Mac app* → *Run workflow* → 끝나면 Artifacts에서 dmg·zip을 받습니다.
+4. 네 파일의 이름을 README 표와 같게(띄어쓰기 → `-`) 바꿔 릴리스를 만듭니다.
+   ```powershell
+   gh release create v0.1.10 --verify-tag --title "PlayMR Anywhere 0.1.10" --notes "바뀐 점" PlayMR-Anywhere-0.1.10-portable.exe PlayMR-Anywhere-Setup-0.1.10.exe PlayMR-Anywhere-0.1.10-universal.dmg PlayMR-Anywhere-0.1.10-universal-mac.zip
+   ```
+
 ## 구성
 
 | 파일 | 역할 |
