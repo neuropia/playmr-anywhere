@@ -77,6 +77,7 @@ function renderTeam() {
         ${t.bad
           ? '<div class="badmsg">⚠ 방송실에서 재생할 수 없는 파일입니다. 삭제하고 다시 보내주세요.</div>'
           : `<div class="m">${t.duration ? fmt(t.duration) + ' · ' : ''}${fmtSize(t.size)} · ${t.duration ? '✓ 재생 확인됨' : '✓ 방송실 도착'}</div>`}
+        ${team.remote && !t.bad ? `<button data-act="chain" class="chain ${t.chain ? 'on' : ''}" aria-pressed="${!!t.chain}">${t.chain ? '↪ 앞 곡 끝나면 자동 시작' : '↪ 이어서 재생 꺼짐'}</button>` : ''}
       </div>
       <div class="b">
         ${team.remote && !t.bad ? `<button data-act="play" class="play" ${playing ? 'disabled' : ''} aria-label="이 곡 재생">▶</button>` : ''}
@@ -250,6 +251,9 @@ $('#tracks').addEventListener('click', async e => {
       const i = ids.indexOf(id), j = act === 'up' ? i - 1 : i + 1;
       [ids[i], ids[j]] = [ids[j], ids[i]];
       await api('PUT', `/api/teams/${team.id}/order`, { trackIds: ids });
+    } else if (act === 'chain') {
+      await api('PATCH', `/api/teams/${team.id}/tracks/${id}`, { chain: !tr.chain });
+      toast(!tr.chain ? `'${tr.title}' — 앞 곡이 끝나면 자동으로 시작합니다` : `'${tr.title}' — 이어서 재생 끔`);
     } else if (act === 'play') {
       const { np, active, mine } = rmInfo();
       if (active && mine && np.trackId !== id && !confirm(`지금 곡을 멈추고 '${tr.title}'을(를) 재생할까요?`)) return;

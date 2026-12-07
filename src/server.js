@@ -410,7 +410,8 @@ function createServer({ dataDir, log = console.log }) {
         if (typeof body.note === 'string') track.note = body.note.slice(0, 300);
         if (a.console && typeof body.duration === 'number' && isFinite(body.duration)) { track.duration = body.duration; track.bad = false; }
         if (a.console && typeof body.bad === 'boolean') track.bad = body.bad;
-        if (a.console && typeof body.chain === 'boolean') track.chain = body.chain;
+        // 이어서 재생: 방송실, 또는 방송실이 '폰 제어'를 허용한 팀
+        if ((a.console || a.team.remote) && typeof body.chain === 'boolean') track.chain = body.chain;
         changed();
         return send(res, 200, { ok: true });
       }

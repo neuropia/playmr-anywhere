@@ -64,3 +64,6 @@ input { width: 100%; font-size: 16px !important; }
 .rm-seek.on .rm-knob { display: block; }
 .rm-seek.drag .rm-prog div { background: var(--accent); }
 .rm-seek.drag .rm-knob { transform: scale(1.25); }
+/* 이어서 재생 토글 (폰 제어 팀) */
+.tr .chain { margin-top: 6px; padding: 4px 10px; font-size: 12px; border-radius: 999px; color: var(--muted); }
+.tr .chain.on { background: #10301d; border-color: var(--go); color: #86efac; font-weight: 700; }

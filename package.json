@@ -1,7 +1,7 @@
 {
   "name": "playmr-anywhere",
   "productName": "PlayMR Anywhere",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "공연용 MR 재생 시스템 - 방송실 PC 앱 + 공연자 웹 전송",
   "main": "src/main.js",
   "scripts": {
