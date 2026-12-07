@@ -1,6 +1,11 @@
 # Mac용 방송실 앱 빌드 (GitHub의 Mac 서버에서 실행)
 # GitHub 저장소의 Actions 탭 → "Build Mac app" → Run workflow
 # 끝나면 실행 결과 페이지 아래 Artifacts에서 dmg/zip을 받습니다.
+#
+# Apple 서명·공증: 저장소 Settings → Secrets and variables → Actions에
+#   CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+# 가 있으면 Developer ID로 서명하고 Apple 공증까지 받습니다 (어느 Mac에서든 바로 열림).
+# 없으면 ad-hoc 서명만 합니다 (처음 열 때 "그래도 열기" 필요).
 name: Build Mac app
 on: workflow_dispatch
 jobs:
@@ -12,14 +17,40 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npm run dist:mac
+
+      - name: Build
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$CSC_LINK" ]; then
+            echo "▶ Developer ID 서명"
+            EXTRA=""
+            if [ -n "$APPLE_ID" ] && [ -n "$APPLE_APP_SPECIFIC_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+              echo "▶ Apple 공증 포함"
+              EXTRA="-c.mac.notarize=true"
+            else
+              echo "⚠ 공증 정보(APPLE_ID 등)가 없어 서명만 합니다"
+            fi
+            npx electron-builder --mac --publish never $EXTRA
+          else
+            echo "▶ 인증서 없음 → ad-hoc 서명"
+            unset CSC_LINK CSC_KEY_PASSWORD
+            CSC_IDENTITY_AUTO_DISCOVERY=false PLAYMR_ADHOC=1 npx electron-builder --mac --publish never
+          fi
 
       - name: Check signature
         run: |
           APP="dist/mac-universal/PlayMR Anywhere.app"
           codesign --verify --deep --strict --verbose=2 "$APP"
-          codesign -dv "$APP" 2>&1 | grep -E "Signature|Identifier|Format"
+          codesign -dv "$APP" 2>&1 | grep -E "Signature|Authority|TeamIdentifier|Format|flags"
           lipo -archs "$APP/Contents/MacOS/PlayMR Anywhere"
+          echo "--- Gatekeeper 평가 (공증된 경우 'accepted, source=Notarized Developer ID') ---"
+          spctl -a -vvv -t execute "$APP" 2>&1 || true
+          xcrun stapler validate "$APP" 2>&1 || true
 
       - name: Launch check (app must start and serve the console)
         run: |

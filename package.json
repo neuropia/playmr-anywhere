@@ -8,7 +8,7 @@
     "start": "electron .",
     "server": "node src/standalone.js",
     "dist": "electron-builder --win --publish never",
-    "dist:mac": "electron-builder --mac --publish never"
+    "dist:mac": "bash build-mac.sh"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
@@ -38,7 +38,6 @@
     },
     "mac": {
       "category": "public.app-category.music",
-      "identity": null,
       "target": [
         {
           "target": "dmg",
@@ -56,8 +55,11 @@
       "extendInfo": {
         "NSLocalNetworkUsageDescription": "공연자 기기가 같은 네트워크에서 MR 파일을 보낼 수 있도록 로컬 네트워크를 사용합니다."
       },
-      "hardenedRuntime": false,
-      "gatekeeperAssess": false
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": false
     },
     "dmg": {
       "title": "PlayMR Anywhere ${version}"
