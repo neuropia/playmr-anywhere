@@ -38,7 +38,7 @@
     },
     "mac": {
       "category": "public.app-category.music",
-      "identity": null,
+      "identity": "-",
       "target": [
         {
           "target": "dmg",
@@ -55,7 +55,9 @@
       ],
       "extendInfo": {
         "NSLocalNetworkUsageDescription": "공연자 기기가 같은 네트워크에서 MR 파일을 보낼 수 있도록 로컬 네트워크를 사용합니다."
-      }
+      },
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
     },
     "dmg": {
       "title": "PlayMR Anywhere ${version}"

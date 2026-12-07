@@ -13,6 +13,29 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm run dist:mac
+
+      - name: Check signature
+        run: |
+          APP="dist/mac-universal/PlayMR Anywhere.app"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -dv "$APP" 2>&1 | grep -E "Signature|Identifier|Format"
+          lipo -archs "$APP/Contents/MacOS/PlayMR Anywhere"
+
+      - name: Launch check (app must start and serve the console)
+        run: |
+          APP="dist/mac-universal/PlayMR Anywhere.app"
+          "$APP/Contents/MacOS/PlayMR Anywhere" > launch.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://127.0.0.1:8080/console; then
+              echo "✅ 앱이 실행되고 8080 포트에서 응답합니다 (${i}초)"
+              kill -9 $PID; exit 0
+            fi
+            if ! kill -0 $PID 2>/dev/null; then echo "❌ 앱이 바로 종료됨"; cat launch.log; exit 1; fi
+            sleep 1
+          done
+          echo "❌ 30초 안에 응답 없음"; cat launch.log; kill -9 $PID; exit 1
+
       - uses: actions/upload-artifact@v4
         with:
           name: PlayMR-Anywhere-mac
