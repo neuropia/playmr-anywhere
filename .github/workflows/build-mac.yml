@@ -31,7 +31,10 @@ jobs:
             # 임시 키체인을 직접 만들고 인증서를 넣는다 (electron-builder의 키체인 처리가 새 macOS에서 실패함)
             KC="$RUNNER_TEMP/build.keychain-db"
             KCPW="$(openssl rand -hex 16)"
-            echo "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            # 붙여넣기 중 들어간 공백·줄바꿈 제거
+            printf '%s' "$CSC_LINK" | tr -d ' \r\n\t' | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            CSC_KEY_PASSWORD="$(printf '%s' "$CSC_KEY_PASSWORD" | tr -d '\r\n')"
+            echo "받은 .p12: $(wc -c < "$RUNNER_TEMP/cert.p12" | tr -d ' ') bytes, sha256 $(shasum -a 256 "$RUNNER_TEMP/cert.p12" | cut -c1-16)…"
             security create-keychain -p "$KCPW" "$KC"
             security set-keychain-settings -lut 21600 "$KC"
             security unlock-keychain -p "$KCPW" "$KC"
