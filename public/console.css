@@ -102,3 +102,5 @@ body.locked .edit-only { display: none !important; }
 .track .acts .chain-btn.on { background: #10301d; border-color: var(--go); color: #86efac; font-weight: 700; }
 .chain-info { margin-left: 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
 .chain-info.on { padding: 3px 10px; border: 1px solid var(--go); border-radius: 999px; background: #10301d; color: #86efac; }
+.team-head .remote-btn { color: var(--muted); }
+.team-head .remote-btn.on { background: #102540; border-color: var(--accent); color: #93c5fd; font-weight: 700; }

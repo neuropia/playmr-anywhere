@@ -73,11 +73,12 @@ async function refresh() {
 }
 
 function connectEvents() {
-  const es = new EventSource('/api/events');
+  const es = new EventSource('/api/events?role=console');
   es.addEventListener('pulse', ev => {
     const p = JSON.parse(ev.data);
     if (p.version !== S.data.version) refresh();
   });
+  es.addEventListener('remote', ev => onRemote(JSON.parse(ev.data)));
   es.onerror = () => { /* 자동 재연결 */ };
 }
 
@@ -118,6 +119,7 @@ function render() {
           <div class="team-name">${esc(t.name)}</div>
           <div class="team-code">팀 코드 ${esc(t.code)} · ${t.tracks.length}곡 · ${fmt(t.tracks.reduce((a, x) => a + (x.duration || 0), 0))}</div>
         </div>
+        <button data-act="remote" class="remote-btn ${t.remote ? 'on' : ''}" title="이 팀이 QR로 연 폰에서 자기 팀 MR을 재생·일시정지·정지할 수 있게 허용">📱 폰 제어${t.remote ? ' 켜짐' : ''}</button>
         <button class="edit-only" data-act="addfile" title="이 팀에 파일 추가">＋ 파일</button>
         <button class="edit-only icon" data-act="renameteam" title="이름 변경">✎</button>
         <button class="edit-only icon" data-act="teamup" ${ti === 0 ? 'disabled' : ''} title="팀 순서 위로">↑</button>
@@ -197,7 +199,48 @@ function reportNow(status) {
   const cur = S.nowId && find(S.nowId);
   api('POST', '/api/console/nowplaying', cur ? {
     trackId: cur.track.id, teamId: cur.team.id, title: cur.track.title, teamName: cur.team.name, status,
+    pos: main.currentTime || 0, dur: isFinite(main.duration) ? main.duration : (cur.track.duration || 0),
   } : {}).catch(() => {});
+}
+// 탐색하면 폰의 진행 표시도 맞춤
+main.addEventListener('seeked', () => {
+  if (S.nowId && main.src) reportNow(!main.paused ? 'playing' : main.currentTime > 0 ? 'paused' : 'stopped');
+});
+
+// ---------- 폰 제어 ----------
+async function toggleRemote(team) {
+  const v = !team.remote;
+  team.remote = v; render();
+  try {
+    await api('PATCH', `/api/teams/${team.id}`, { remote: v });
+    toast(v ? `'${team.name}' — 팀 폰에서 자기 팀 MR을 재생/정지할 수 있습니다` : `'${team.name}' — 폰 제어 끔`);
+  } catch (e) { team.remote = !v; render(); toast('설정 실패: ' + e.message, true); }
+}
+async function onRemote(r) {
+  const team = S.data.teams.find(t => t.id === r.teamId);
+  if (!team || !team.remote) return;
+  const cur = S.nowId && find(S.nowId);
+  const busy = cur && (!main.paused || main.currentTime > 0);
+  const label = { play: '재생', pause: '일시정지', resume: '재개', stop: '정지', fade: '페이드아웃' }[r.action];
+  if (r.action === 'play') {
+    const f = find(r.trackId);
+    if (!f || f.team.id !== team.id || f.track.bad) return;
+    if (busy && cur.team.id !== team.id) return; // 다른 팀 곡은 건드리지 않음
+    if (!main.paused && S.nowId === r.trackId) return; // 이미 재생 중
+    if (!main.paused) stop();
+    if (S.nowId !== r.trackId && main.paused && main.currentTime > 0) stop(); // 다른 곡이 일시정지 중이면 처음으로
+    S.nextId = r.trackId;
+    await go();
+    toast(`📱 ${team.name}: ${label} — ${f.track.title}`);
+    return;
+  }
+  if (!busy || cur.team.id !== team.id) return;
+  if (r.action === 'pause' && !main.paused) pauseToggle();
+  else if (r.action === 'resume' && main.paused && main.currentTime > 0) resume();
+  else if (r.action === 'stop') stop();
+  else if (r.action === 'fade') fadeOut();
+  else return;
+  toast(`📱 ${team.name}: ${label}`);
 }
 
 let fadeTimer = null;
@@ -364,6 +407,7 @@ $('#list').addEventListener('click', async e => {
   try {
     if (act === 'cue') return toggleCue(trackId);
     if (act === 'chain') return toggleChain(trackId);
+    if (act === 'remote') return toggleRemote(team);
     if (S.locked) return;
     if (act === 'addfile') { S.uploadTeamId = teamId; $('#fileInput').click(); }
     else if (act === 'renameteam') {

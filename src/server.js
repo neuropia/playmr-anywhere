@@ -129,7 +129,7 @@ class Store {
 }
 
 function publicTeam(t, { withTracks = true, withSecrets = false } = {}) {
-  const o = { id: t.id, name: t.name, trackCount: t.tracks.length };
+  const o = { id: t.id, name: t.name, trackCount: t.tracks.length, remote: !!t.remote };
   if (withSecrets) { o.code = t.code; }
   if (withTracks) {
     o.tracks = t.tracks.map(tr => ({
@@ -195,6 +195,7 @@ function serveFile(req, res, filePath, { download = false } = {}) {
 function createServer({ dataDir, log = console.log }) {
   const store = new Store(dataDir);
   const clients = new Set(); // SSE
+  const consoles = new Set(); // 방송실 콘솔의 SSE (폰 제어 명령 전달용)
 
   function pulse() {
     const s = store.state;
@@ -308,10 +309,11 @@ function createServer({ dataDir, log = console.log }) {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
       res.write('retry: 2000\n\n');
       clients.add(res);
+      if (local && url.searchParams.get('role') === 'console') consoles.add(res);
       const s = store.state;
       res.write(`event: pulse\ndata: ${JSON.stringify({ version: s.version, acceptingUploads: s.acceptingUploads, nowPlaying: s.nowPlaying })}\n\n`);
       const ka = setInterval(() => res.write(': ka\n\n'), 15000);
-      req.on('close', () => { clearInterval(ka); clients.delete(res); });
+      req.on('close', () => { clearInterval(ka); clients.delete(res); consoles.delete(res); });
       return;
     }
 
@@ -344,6 +346,7 @@ function createServer({ dataDir, log = console.log }) {
       if (M === 'PATCH') {
         const body = await readJson(req);
         if (typeof body.name === 'string' && body.name.trim()) a.team.name = body.name.trim().slice(0, 60);
+        if (a.console && typeof body.remote === 'boolean') a.team.remote = body.remote;
         changed();
         return send(res, 200, { team: publicTeam(a.team, { withSecrets: true }) });
       }
@@ -358,6 +361,31 @@ function createServer({ dataDir, log = console.log }) {
     if ((m = /^\/api\/teams\/([\w-]+)\/tracks$/.exec(p)) && M === 'POST') {
       const a = authTeam(req, m[1]); if (a.error) { req.resume(); return send(res, ...a.error); }
       return handleUpload(req, res, a.team, a.console);
+    }
+    // 폰에서 자기 팀 MR 재생 제어 (방송실에서 이 팀에 '폰 제어'를 켠 경우만)
+    if ((m = /^\/api\/teams\/([\w-]+)\/remote$/.exec(p)) && M === 'POST') {
+      const a = authTeam(req, m[1]); if (a.error) return send(res, ...a.error);
+      const team = a.team;
+      if (!team.remote) return send(res, 403, { error: '방송실에서 이 팀의 폰 제어를 허용하지 않았습니다' });
+      const body = await readJson(req);
+      const action = String(body.action || '');
+      if (!['play', 'pause', 'resume', 'stop', 'fade'].includes(action)) return send(res, 400, { error: '알 수 없는 명령입니다' });
+      if (!consoles.size) return send(res, 503, { error: '방송실 콘솔이 열려 있지 않습니다' });
+      const np = store.state.nowPlaying;
+      const active = np && (np.status === 'playing' || np.status === 'paused');
+      let track = null;
+      if (action === 'play') {
+        track = team.tracks.find(t => t.id === body.trackId);
+        if (!track) return send(res, 404, { error: '곡을 찾을 수 없습니다' });
+        if (track.bad) return send(res, 422, { error: '재생할 수 없는 파일입니다. 다시 보내주세요.' });
+        if (active && np.teamId !== team.id) return send(res, 409, { error: `지금 다른 팀(${np.teamName}) 곡이 재생 중입니다` });
+      } else if (!active || np.teamId !== team.id) {
+        return send(res, 409, { error: '지금 재생 중인 우리 팀 곡이 없습니다' });
+      }
+      const msg = `event: remote\ndata: ${JSON.stringify({ action, teamId: team.id, trackId: track ? track.id : null })}\n\n`;
+      for (const c of consoles) c.write(msg);
+      log(`[remote] ${team.name}: ${action}${track ? ' ' + track.title : ''}`);
+      return send(res, 200, { ok: true });
     }
     if ((m = /^\/api\/teams\/([\w-]+)\/order$/.exec(p)) && M === 'PUT') {
       const a = authTeam(req, m[1]); if (a.error) return send(res, ...a.error);
@@ -437,6 +465,7 @@ function createServer({ dataDir, log = console.log }) {
         trackId: String(body.trackId), teamId: String(body.teamId || ''),
         title: String(body.title || '').slice(0, 120), teamName: String(body.teamName || '').slice(0, 60),
         status: ['playing', 'paused', 'cued', 'stopped'].includes(body.status) ? body.status : 'stopped',
+        pos: Number.isFinite(body.pos) ? body.pos : 0, dur: Number.isFinite(body.dur) ? body.dur : 0,
         at: Date.now(),
       } : null;
       store.state.version++; // 저장 불필요, 알림만

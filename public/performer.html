@@ -55,6 +55,24 @@
 
     <div id="nowBar" class="now-bar hidden"></div>
 
+    <!-- 방송실에서 '폰 제어'를 허용한 팀만 보임 -->
+    <div id="remote" class="remote hidden">
+      <div class="row">
+        <b class="grow">🎛 방송실 재생 제어</b>
+        <span id="rmState" class="rm-state"></span>
+      </div>
+      <div id="rmTitle" class="rm-title ellipsis"></div>
+      <div class="rm-prog"><div id="rmFill"></div></div>
+      <div class="rm-time"><span id="rmEl">0:00</span><span id="rmRem">-0:00</span></div>
+      <button id="rmPlay" class="primary rm-main">▶ 재생</button>
+      <div class="rm-btns">
+        <button id="rmPause">❚❚ 일시정지</button>
+        <button id="rmFade">페이드아웃</button>
+        <button id="rmStop" class="danger">■ 정지</button>
+      </div>
+      <div class="muted small">곡 목록의 ▶ 버튼으로 원하는 곡을 바로 재생할 수도 있어요.</div>
+    </div>
+
     <label class="add-btn" id="addBtn">
       <input id="file" type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.wma,.aif,.aiff">
       <span>＋ MR 파일 선택해서 보내기</span>

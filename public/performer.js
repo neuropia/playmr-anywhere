@@ -79,6 +79,7 @@ function renderTeam() {
           : `<div class="m">${t.duration ? fmt(t.duration) + ' · ' : ''}${fmtSize(t.size)} · ${t.duration ? '✓ 재생 확인됨' : '✓ 방송실 도착'}</div>`}
       </div>
       <div class="b">
+        ${team.remote && !t.bad ? `<button data-act="play" class="play" ${playing ? 'disabled' : ''} aria-label="이 곡 재생">▶</button>` : ''}
         <button data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="위로">↑</button>
         <button data-act="down" ${i === team.tracks.length - 1 ? 'disabled' : ''} aria-label="아래로">↓</button>
         <button data-act="edit" aria-label="수정">✎</button>
@@ -93,7 +94,74 @@ function renderTeam() {
     bar.className = 'now-bar' + (np.status === 'paused' ? ' paused' : '');
     bar.textContent = `${np.status === 'playing' ? '▶ 방송실 재생 중' : '❚❚ 일시정지'}: ${np.title}${mine ? '' : ` (${np.teamName})`}`;
   } else bar.className = 'now-bar hidden';
+  renderRemote();
 }
+
+// ---------- 폰 제어 (방송실에서 허용한 팀만) ----------
+let pulseAt = Date.now(); // 재생 상태를 받은 시각 (진행 표시 계산용)
+let rmBusy = false;
+function rmInfo() {
+  const np = pulse.nowPlaying;
+  const active = np && (np.status === 'playing' || np.status === 'paused');
+  const mine = np && np.teamId === team.id;
+  const playable = team.tracks.filter(t => !t.bad);
+  // 다음 곡: 방금(또는 지금) 재생한 우리 곡 다음, 없으면 첫 곡
+  let next = playable[0] || null;
+  if (mine) {
+    const i = team.tracks.findIndex(t => t.id === np.trackId);
+    next = i >= 0 ? team.tracks.slice(i + 1).find(t => !t.bad) || null : next;
+  }
+  return { np, active, mine, other: active && !mine, next };
+}
+function renderRemote() {
+  const box = $('#remote');
+  box.classList.toggle('hidden', !team || !team.remote);
+  if (!team || !team.remote) return;
+  const { np, active, mine, other, next } = rmInfo();
+  const playing = mine && np.status === 'playing', paused = mine && np.status === 'paused';
+  const st = $('#rmState');
+  st.className = 'rm-state' + (playing ? ' playing' : paused ? ' paused' : '');
+  st.textContent = playing ? '재생 중' : paused ? '일시정지' : other ? '다른 팀 재생 중' : '대기';
+  $('#rmTitle').textContent = mine && active ? np.title : other ? `${np.title} (${np.teamName})` : next ? `다음: ${next.title}` : '재생할 곡이 없습니다';
+  const play = $('#rmPlay');
+  if (paused) { play.textContent = '▶ 이어서 재생'; play.disabled = rmBusy; }
+  else {
+    play.textContent = next ? `▶ ${next.title}` : '▶ 재생';
+    play.disabled = rmBusy || playing || other || !next;
+  }
+  $('#rmPause').disabled = rmBusy || !playing;
+  $('#rmFade').disabled = rmBusy || !playing;
+  $('#rmStop').disabled = rmBusy || !(playing || paused);
+  rmTick();
+}
+function rmTick() {
+  if (!team || !team.remote) return;
+  const { np, active, mine } = rmInfo();
+  let pos = 0, dur = 0;
+  if (mine && active) {
+    dur = np.dur || 0;
+    pos = (np.pos || 0) + (np.status === 'playing' ? (Date.now() - pulseAt) / 1000 : 0);
+    if (dur) pos = Math.min(pos, dur);
+  }
+  $('#rmEl').textContent = fmt(pos);
+  $('#rmRem').textContent = '-' + fmt(Math.max(0, Math.ceil(dur - pos)));
+  $('#rmFill').style.width = dur ? (pos / dur * 100) + '%' : '0';
+}
+setInterval(rmTick, 250);
+async function remote(action, trackId) {
+  rmBusy = true; renderRemote();
+  try { await api('POST', `/api/teams/${team.id}/remote`, { action, trackId }); }
+  catch (e) { toast(e.message, true); }
+  finally { rmBusy = false; renderRemote(); }
+}
+$('#rmPlay').onclick = () => {
+  const { np, mine, next } = rmInfo();
+  if (mine && np.status === 'paused') return remote('resume');
+  if (next) remote('play', next.id);
+};
+$('#rmPause').onclick = () => remote('pause');
+$('#rmFade').onclick = () => remote('fade');
+$('#rmStop').onclick = () => remote('stop');
 
 // ---------- 팀 만들기/참여 ----------
 $('#btnCreate').onclick = async () => {
@@ -142,6 +210,10 @@ $('#tracks').addEventListener('click', async e => {
       const i = ids.indexOf(id), j = act === 'up' ? i - 1 : i + 1;
       [ids[i], ids[j]] = [ids[j], ids[i]];
       await api('PUT', `/api/teams/${team.id}/order`, { trackIds: ids });
+    } else if (act === 'play') {
+      const { np, active, mine } = rmInfo();
+      if (active && mine && np.trackId !== id && !confirm(`지금 곡을 멈추고 '${tr.title}'을(를) 재생할까요?`)) return;
+      return remote('play', id);
     } else if (act === 'edit') {
       const title = prompt('곡 제목', tr.title);
       if (title === null) return;
@@ -280,6 +352,7 @@ function connect() {
     const p = JSON.parse(ev.data);
     const changed = p.version !== pulse.version;
     pulse = p;
+    pulseAt = Date.now();
     show();
     if (changed && session) loadTeam(); else renderTeam();
   });

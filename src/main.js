@@ -5,6 +5,8 @@ const { app, BrowserWindow, dialog, powerSaveBlocker, session, shell } = require
 const { createServer } = require('./server');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
+// 폰 제어·이어서 재생은 방송실 PC를 클릭하지 않아도 소리가 나야 함
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 let win = null;
 let srv = null;

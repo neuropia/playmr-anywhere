@@ -43,3 +43,17 @@ input { width: 100%; font-size: 16px !important; }
 .tr.playing { border-color: var(--go); background: #10301d; }
 .empty-list { color: var(--muted); text-align: center; padding: 22px; border: 1px dashed var(--line); border-radius: 12px; }
 .footer-acts { display: flex; justify-content: space-between; margin-top: 26px; gap: 8px; }
+
+/* 폰 제어 */
+.remote { background: var(--panel); border: 1px solid var(--accent); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+.rm-state { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--panel2); color: var(--muted); }
+.rm-state.playing { background: #10301d; color: #86efac; }
+.rm-state.paused { background: #33260b; color: #fcd34d; }
+.rm-title { font-size: 18px; font-weight: 800; }
+.rm-prog { height: 8px; background: #262b36; border-radius: 4px; overflow: hidden; }
+.rm-prog div { height: 100%; width: 0; background: var(--go); }
+.rm-time { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: -4px; }
+.rm-main { padding: 16px; font-size: 19px; }
+.rm-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.rm-btns button { padding: 13px 6px; }
+.tr .b button.play { color: #86efac; }
