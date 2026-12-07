@@ -29,10 +29,12 @@ Mac 앱(.dmg / .zip, Intel·Apple Silicon 공용)은 **Mac에서만** 만들 수
   `dist/`에 `PlayMR Anywhere-x.y.z-universal.dmg`가 생깁니다.
 - **GitHub Actions**: 이 폴더를 GitHub 저장소에 올리고 Actions 탭 → *Build Mac app* → *Run workflow*. 끝나면 Artifacts에서 받습니다. (`.github/workflows/build-mac.yml`)
 
-서명·공증을 하지 않은 앱이라, 인터넷에서 받은 경우 처음 열 때 "손상되었기 때문에 열 수 없습니다"가 뜰 수 있습니다. 앱을 응용 프로그램 폴더로 옮긴 뒤 터미널에서 한 번 실행하세요.
-```bash
-xattr -cr "/Applications/PlayMR Anywhere.app"
-```
+앱은 ad-hoc 서명만 되어 있고 Apple 공증은 받지 않았습니다 (공증은 유료 개발자 계정 필요). 그래서 인터넷·AirDrop으로 받은 앱을 처음 열면 **"Apple은 … 악성 코드가 없음을 확인할 수 없습니다"** 창이 뜹니다. *완료*를 누른 뒤 둘 중 하나로 한 번만 허용하면 됩니다.
+- **시스템 설정 → 개인정보 보호 및 보안** → 아래쪽 "PlayMR Anywhere이(가) 차단되었습니다" 옆 **그래도 열기** → Mac 암호 입력
+- 또는 앱을 응용 프로그램 폴더로 옮긴 뒤 터미널에서
+  ```bash
+  xattr -cr "/Applications/PlayMR Anywhere.app"
+  ```
 처음 실행할 때 **들어오는 네트워크 연결**과 **로컬 네트워크** 접근을 허용해야 공연자 폰이 접속할 수 있습니다. 데이터는 `~/Library/Application Support/PlayMR Anywhere/data`에 저장됩니다.
 
 ## 구성
