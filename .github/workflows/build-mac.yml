@@ -28,6 +28,25 @@ jobs:
         run: |
           if [ -n "$CSC_LINK" ]; then
             echo "▶ Developer ID 서명"
+            # 임시 키체인을 직접 만들고 인증서를 넣는다 (electron-builder의 키체인 처리가 새 macOS에서 실패함)
+            KC="$RUNNER_TEMP/build.keychain-db"
+            KCPW="$(openssl rand -hex 16)"
+            echo "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            security create-keychain -p "$KCPW" "$KC"
+            security set-keychain-settings -lut 21600 "$KC"
+            security unlock-keychain -p "$KCPW" "$KC"
+            if ! security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security; then
+              echo "❌ .p12를 열 수 없습니다: CSC_KEY_PASSWORD가 틀렸거나 CSC_LINK 값이 잘렸습니다"; exit 1
+            fi
+            rm -f "$RUNNER_TEMP/cert.p12"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPW" "$KC" > /dev/null
+            security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+            echo "--- 키체인의 서명 인증서 ---"
+            security find-identity -v -p codesigning "$KC"
+            if ! security find-identity -v -p codesigning "$KC" | grep -q "Developer ID Application"; then
+              echo "❌ 'Developer ID Application' 인증서(개인 키 포함)가 .p12에 없습니다"; exit 1
+            fi
+            unset CSC_LINK CSC_KEY_PASSWORD   # 이미 키체인에 있으니 electron-builder가 자동으로 찾게 함
             EXTRA=""
             if [ -n "$APPLE_ID" ] && [ -n "$APPLE_APP_SPECIFIC_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
               echo "▶ Apple 공증 포함"
